@@ -21,13 +21,18 @@ export function htmlTableElementFill(that, array2d) {
  * @param {any[]} array1d
  * @param {number} rowSize
  */
-export function htmlTableElementFill1d(that, array1d, rowSize) {
-  that.querySelector('tbody').remove();
+export function htmlTableElementFill1d(that, array1d, rowSize, fillCell) {
+  that.querySelector('tbody')?.remove();
   let htmlRow;
   array1d.forEach((item, index) => {
     if (index % rowSize === 0) {
       htmlRow = that.insertRow();
     }
-    htmlRow.insertCell().innerHTML = item.toString();
+    const cell = htmlRow.insertCell();
+    if (fillCell) {
+      fillCell(cell, item);
+    } else {
+      cell.innerHTML = item.toString();
+    }
   });
 }
