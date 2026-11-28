@@ -9,6 +9,7 @@ import {
 } from './LawnValidator';
 
 const MAX_ATTEMPTS = 100;
+const LAWN_1_MOWED_TILES = 10;
 
 class Game {
   lawns: Lawn[]
@@ -61,6 +62,13 @@ class Game {
           .filter((index) => !emptyCells.includes(index))
           .forEach((index) => lawn.setElementAtIndex(index, El.Gra));
       } while (!placedAll || !isCompletable(lawn));
+
+      if (lawnIndex === 0) {
+        for (let i = 0; i < LAWN_1_MOWED_TILES; i++) {
+          const grassCells = lawn.elementsMap.get(El.Gra);
+          lawn.setElementAtIndex(grassCells[seedRandomUInt31(rngSeed) % grassCells.length], El.Not);
+        }
+      }
 
       randomizedGame.lawns.push(lawn);
     });
