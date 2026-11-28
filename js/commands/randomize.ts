@@ -3,6 +3,7 @@ import Game from '../objects/Game';
 import Lawn from '../objects/Lawn';
 import log1dArray from '../helpers/debug';
 import { isCompletable } from '../objects/LawnValidator';
+import writeRemixTitle from '../objects/RemixTitle';
 
 function writeRom(fileData: ArrayBuffer, game: Game) {
   const lawnMowerRomData = new DataView(fileData);
@@ -29,6 +30,7 @@ function writeRom(fileData: ArrayBuffer, game: Game) {
     lawnMowerRomData.setUint16(levelAddress + grassCountOffset, grass, true);
     lawnMowerRomData.setUint16(levelAddress + progressIncOffset, Math.trunc(25600 / grass), true);
   });
+  writeRemixTitle(lawnMowerRomData);
 }
 
 export async function buildGame(seed: string, options: any)
