@@ -4,7 +4,9 @@ import Lawn from './Lawn';
 import * as El from './Elements';
 import RandomizerOption from './RandomizerOptions';
 import lawnsAddress from './LawnsAddress';
-import { isCompletable, isConnected, runUpCells } from './LawnValidator';
+import {
+  isCompletable, isConnected, runUpCells, worstDetour,
+} from './LawnValidator';
 
 const MAX_ATTEMPTS = 100;
 
@@ -35,10 +37,13 @@ class Game {
     const randomizedGame = new Game();
     const rngSeed = seedrandom(seed);
     this.lawns.forEach((lawn, lawnIndex) => {
-      const grassCount = lawn.elementsMap.get(El.Gra).length;
       const flowerCount = lawn.elementsMap.get(El.Flo).length;
       const rockCount = lawn.elementsMap.get(El.Roc).length;
+      const mowIndex = lawn.elements.indexOf(El.Mow);
+      const emptyCells = [...lawn.elementsMap.get(El.Not)];
+      const detourLimit = worstDetour(lawn);
       let attempts = 0;
+      let placedAll = false;
       do {
         if (attempts++ >= MAX_ATTEMPTS) {
           throw new Error(`Could not build a completable layout for lawn ${lawnIndex + 1}`);
@@ -46,24 +51,16 @@ class Game {
         lawn.cleanButKeepOob();
 
         // Set Mow position
-
-        const mowPosX = lawn.getInBoundCoordinateX()[0]
-        + (seedRandomUInt31(rngSeed)
-        % (lawn.getInBoundCoordinateX()[1] - lawn.getInBoundCoordinateX()[0] + 1));
-
-        const mowPosY = lawn.getWidthWithOOB() * (seedRandomUInt31(rngSeed)
-        % lawn.getHeightWithOOB());
-
-        lawn.setElementAtIndex(mowPosX + mowPosY, El.Mow);
-        const reserved = runUpCells(lawn, mowPosX + mowPosY);
+        lawn.setElementAtIndex(mowIndex, El.Mow);
+        const reserved = [...emptyCells, ...runUpCells(lawn, mowIndex)];
 
         // Set everything else position
-        this.fillObstacle(lawn, El.Roc, rockCount, reserved, rngSeed);
-        this.fillObstacle(lawn, El.Flo, flowerCount, reserved, rngSeed);
-        while (grassCount > lawn.elementsMap.get(El.Gra).length) {
-          this.fill(lawn, El.Gra, rngSeed);
-        }
-      } while (!isCompletable(lawn));
+        placedAll = this.fillObstacle(lawn, El.Roc, rockCount, reserved, detourLimit, rngSeed)
+          && this.fillObstacle(lawn, El.Flo, flowerCount, reserved, detourLimit, rngSeed);
+        lawn.elementsMap.get(El.Not)
+          .filter((index) => !emptyCells.includes(index))
+          .forEach((index) => lawn.setElementAtIndex(index, El.Gra));
+      } while (!placedAll || !isCompletable(lawn));
 
       randomizedGame.lawns.push(lawn);
     });
@@ -71,18 +68,19 @@ class Game {
   }
 
   private fillObstacle(lawn: Lawn, element: El.Elements, count: number,
-    reserved: number[], rngSeed: seedrandom.prng) {
+    reserved: number[], detourLimit: number, rngSeed: seedrandom.prng) {
     const candidates = lawn.elementsMap.get(El.Not).filter((index) => !reserved.includes(index));
     let placed = 0;
     while (placed < count && candidates.length > 0) {
       const [chosenCaseIndex] = candidates.splice(seedRandomUInt31(rngSeed) % candidates.length, 1);
       lawn.setElementAtIndex(chosenCaseIndex, element);
-      if (isConnected(lawn)) {
+      if (isConnected(lawn) && worstDetour(lawn) <= detourLimit) {
         placed++;
       } else {
         lawn.setElementAtIndex(chosenCaseIndex, El.Not);
       }
     }
+    return placed === count;
   }
 
   private fill(lawn: Lawn, element : El.Elements, rngSeed: seedrandom.prng) {

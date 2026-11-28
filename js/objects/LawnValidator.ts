@@ -57,6 +57,21 @@ export function runUpCells(lawn: Lawn, mowIndex: number) {
   return cells;
 }
 
+export function worstDetour(lawn: Lawn) {
+  const width = lawn.getWidthWithOOB();
+  const open = openCells(lawn);
+  let worst = 0;
+  open.forEach((from) => {
+    const dist = distancesFrom(lawn, from);
+    open.forEach((to) => {
+      const straight = Math.abs((to % width) - (from % width))
+        + Math.abs(Math.trunc(to / width) - Math.trunc(from / width));
+      worst = Math.max(worst, dist[to] - straight);
+    });
+  });
+  return worst;
+}
+
 export function isConnected(lawn: Lawn) {
   const dist = distancesFrom(lawn, lawn.elements.indexOf(El.Mow));
   return openCells(lawn).every((index) => dist[index] >= 0);
