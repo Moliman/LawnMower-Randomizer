@@ -81,7 +81,7 @@ btnSubmit.addEventListener('click', async (ev) => {
   try {
     const boards = lmBoard.files?.length ? lmBoard.files[0] : await getVanillaBoard();
     const lmRomRando = await randomize(txtSeed.value, { boards: boards }, lmRom.files[0]);
-    downloadFile(lmRomRando.rom, lmRom.files[0].name);
+    downloadFile(lmRomRando.rom, `Lawn Mower ${txtSeed.value || 'Original'}.nes`);
     if (lmRomRando.warnings.length) {
       setAlert('warning', `Rom ready, but these lawns may be impossible to finish: ${lmRomRando.warnings.join(', ')}`, notification);
     } else {
