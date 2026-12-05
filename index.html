@@ -7,6 +7,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
+  <style>
+    #lawn-preview { border-collapse: collapse; border: 4px solid #0040ff; }
+    #lawn-preview td { width: 12px; height: 12px; padding: 0; }
+    .tile-Gra { background: #1a8d00; }
+    .tile-Not { background: #006f00; }
+    .tile-Roc { background: #bcbcbc; }
+    .tile-Flo { background: #ff77b7; }
+    .tile-Mow { background: #000000; }
+  </style>
 </head>
 
 <body>
@@ -17,7 +26,13 @@
     <form class="mb-5">
       <div class="form-group">
         <label for="txt-seed">Seed (left it empty to not randomize)</label>
-        <input id="txt-seed" type="text" class="form-control" placeholder="">
+        <div class="input-group">
+          <input id="txt-seed" type="text" class="form-control" placeholder="" maxlength="10">
+          <div class="input-group-append">
+            <button id="btn-new-seed" class="btn btn-outline-secondary" type="button">New seed</button>
+          </div>
+        </div>
+        <small class="form-text text-muted">Every randomized lawn is checked to be completable. The same seed always gives the same 10 lawns.</small>
       </div>
       <a id="get-vanilla-board" href="./static/LawnsVanilla.json_" download="LawnsVanilla.json"><small>Get vanilla board</small></a>
       <div class="form-group input-group mb-3">
@@ -33,6 +48,22 @@
         </div>
       </div>
       <button id="btn-submit" disabled type="button" class="btn btn-primary">Download</button>
+      <button id="btn-preview" type="button" class="btn btn-secondary">Preview</button>
+      <div id="lawn-preview-section" class="d-none mt-4">
+        <div id="lawn-buttons" class="btn-group mb-2" role="group">
+          <button type="button" class="btn btn-outline-primary btn-sm">1</button>
+          <button type="button" class="btn btn-outline-primary btn-sm">2</button>
+          <button type="button" class="btn btn-outline-primary btn-sm">3</button>
+          <button type="button" class="btn btn-outline-primary btn-sm">4</button>
+          <button type="button" class="btn btn-outline-primary btn-sm">5</button>
+          <button type="button" class="btn btn-outline-primary btn-sm">6</button>
+          <button type="button" class="btn btn-outline-primary btn-sm">7</button>
+          <button type="button" class="btn btn-outline-primary btn-sm">8</button>
+          <button type="button" class="btn btn-outline-primary btn-sm">9</button>
+          <button type="button" class="btn btn-outline-primary btn-sm">10</button>
+        </div>
+        <table id="lawn-preview"><tbody></tbody></table>
+      </div>
     </form>
     <footer class="mt-5 border-top">
       <div class="row">
