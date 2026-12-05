@@ -1,6 +1,6 @@
 # Lawn Mower Randomizer
 
-Made by Moliman, this randomizer currently shuffle every case and the Mow spawn randomly.
+Made by Moliman, this randomizer currently shuffle every case and the mow starting point.
 
 The app is in beta. More settings and rules are coming soon.
 
